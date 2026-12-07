@@ -46,10 +46,12 @@ describe("AssetManager", () => {
 
     manager.register("texture", { load });
 
-    const firstPromise = manager.load("texture");
-    const secondPromise = manager.load("texture");
+   const firstPromise = manager.load("texture");
+const secondPromise = manager.load("texture");
 
-    expect(load).toHaveBeenCalledOnce();
+await Promise.resolve();
+
+expect(load).toHaveBeenCalledOnce();
 
     resolveLoad?.({ width: 128 });
 
