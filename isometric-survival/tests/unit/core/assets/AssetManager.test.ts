@@ -122,9 +122,12 @@ expect(load).toHaveBeenCalledOnce();
     });
 
     const loading = manager.load("texture");
-    const disposing = manager.dispose();
 
-    resolveLoad?.({ width: 256 });
+await Promise.resolve();
+
+const disposing = manager.dispose();
+
+resolveLoad?.({ width: 256 });
 
     await expect(loading).resolves.toEqual({ width: 256 });
     await expect(disposing).resolves.toBeUndefined();
