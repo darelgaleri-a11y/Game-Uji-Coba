@@ -1,7 +1,7 @@
 
 import "./style.css";
 
-import { createGame } from "./game/createGame";
+import { bootstrapApplication } from "./app/bootstrap/bootstrapApplication";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -25,11 +25,24 @@ if (!gameContainer) {
   throw new Error('Element "#game-container" tidak ditemukan.');
 }
 
-const game = createGame(gameContainer);
+const application = bootstrapApplication(gameContainer);
 
-// Membersihkan instance game ketika Vite melakukan HMR.
+// Tangani kegagalan startup runtime.
+void application.ready.catch((error: unknown) => {
+  console.error(
+    "[Isometric Survival] Application startup failed.",
+    error,
+  );
+});
+
+// Cleanup saat Vite melakukan HMR.
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    game.destroy(true);
+    void application.dispose().catch((error: unknown) => {
+      console.error(
+        "[Isometric Survival] Application cleanup failed.",
+        error,
+      );
+    });
   });
 }
