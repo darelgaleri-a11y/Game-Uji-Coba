@@ -1,6 +1,6 @@
 
 import Phaser from "phaser";
-import { PlayerPlaygroundScene } from "./scenes/PlayerPlaygroundScene";
+import { M6InventoryCraftingScene } from "./scenes/M6InventoryCraftingScene";
 
 export function createGame(parent: HTMLElement): Phaser.Game {
   const config: Phaser.Types.Core.GameConfig = {
@@ -13,7 +13,7 @@ export function createGame(parent: HTMLElement): Phaser.Game {
 
     backgroundColor: "#101820",
 
-    scene: [PlayerPlaygroundScene],
+    scene: [M6InventoryCraftingScene],
 
     scale: {
       mode: Phaser.Scale.RESIZE,
