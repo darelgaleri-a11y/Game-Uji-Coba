@@ -171,8 +171,7 @@ export class PhaserAssetAdapter<Texture> {
 
       this.pendingCancellations.add(cancelPending);
 
-      loader.once(completeEvent, onComplete);
-      loader.on("loaderror", onLoadError);
+      loader.on(completeEvent, onComplete);      loader.on("loaderror", onLoadError);
 
       this.scene.events.once("shutdown", onSceneShutdown);
       this.scene.events.once("destroy", onSceneShutdown);
