@@ -91,14 +91,17 @@ describe("Core Runtime integration", () => {
       "disposed:300",
     ]);
 
+    // State subscribers are cleared during lifecycle cleanup, before the
+    // terminal "disposed" state is assigned. The final state remains readable
+    // through getState(), while runtime:disposed is the completion event.
     expect(stateSequence).toEqual([
       "starting",
       "running",
       "stopping",
       "stopped",
       "disposing",
-      "disposed",
     ]);
+    expect(runtime.state.subscriberCount).toBe(0);
 
     expect(log).toHaveBeenCalledWith("Example plugin deactivated.");
     expect(log).toHaveBeenCalledWith("Example plugin disposed.");
