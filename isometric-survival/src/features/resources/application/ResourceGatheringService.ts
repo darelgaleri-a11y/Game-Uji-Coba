@@ -1,37 +1,19 @@
-import type { Inventory } from "../../inventory/domain/Inventory";
-import type { ResourceNode } from "../domain/ResourceNode";
-
-export type GatherResult =
-  | { readonly success: true; readonly gathered: number }
-  | { readonly success: false; readonly reason: "unknown-node" | "depleted" | "inventory-full" };
-
+import { Inventory } from "../../inventory/domain/Inventory";
+import { ResourceNodeRegistry } from "../domain/ResourceNodeRegistry";
+export type GatheringResult =
+  | { readonly status: "gathered"; readonly itemId: string; readonly quantity: number }
+  | { readonly status: "depleted" | "inventory-full" | "missing-node" };
 export class ResourceGatheringService {
-  private readonly nodes = new Map<string, ResourceNode>();
-
-  register(node: ResourceNode): void {
-    if (this.nodes.has(node.id)) throw new Error(`Resource node '${node.id}' sudah terdaftar.`);
-    this.nodes.set(node.id, node);
-  }
-
-  getNode(nodeId: string): ResourceNode | undefined {
-    return this.nodes.get(nodeId);
-  }
-
-  gather(nodeId: string, inventory: Inventory, amount = 1): GatherResult {
-    const node = this.nodes.get(nodeId);
-    if (!node) return { success: false, reason: "unknown-node" };
-    if (!node.canGather(amount)) return { success: false, reason: "depleted" };
-
-    const drops = node.drops.map((drop) => ({
-      itemId: drop.itemId,
-      quantity: drop.quantity * amount,
-    }));
-
-    if (!inventory.applyTransaction([], drops)) {
-      return { success: false, reason: "inventory-full" };
-    }
-
-    node.take(amount);
-    return { success: true, gathered: amount };
+  constructor(private readonly nodes: ResourceNodeRegistry, private readonly inventory: Inventory) {}
+  gather(id: string): GatheringResult {
+    const node = this.nodes.get(id);
+    if (!node) return { status: "missing-node" };
+    if (node.depleted) return { status: "depleted" };
+    const expected = Math.min(node.quantityPerGather, node.remaining);
+    if (!this.inventory.canAdd(node.resourceItemId, expected)) return { status: "inventory-full" };
+    const quantity = node.harvest();
+    if (quantity === 0) return { status: "depleted" };
+    if (!this.inventory.addItem(node.resourceItemId, quantity)) throw new Error("Inventory berubah di tengah gather.");
+    return { status: "gathered", itemId: node.resourceItemId, quantity };
   }
 }

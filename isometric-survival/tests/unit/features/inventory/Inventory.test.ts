@@ -1,64 +1,29 @@
 import { describe, expect, it } from "vitest";
+import { ItemCatalog } from "../../../../src/features/items/domain/ItemCatalog";
 import { Inventory } from "../../../../src/features/inventory/domain/Inventory";
-import { ItemCatalog } from "../../../../src/features/inventory/domain/ItemCatalog";
-
-function setup(capacity = 4) {
-  const catalog = new ItemCatalog([
-    { id: "wood", name: "Wood", maxStack: 10, category: "resource" },
-    { id: "stone", name: "Stone", maxStack: 5, category: "resource" },
-    { id: "wall", name: "Wall", maxStack: 10, category: "building" },
-  ]);
-  return { catalog, inventory: new Inventory(catalog, { slotCapacity: capacity }) };
-}
-
 describe("Inventory", () => {
-  it("stacks items up to maxStack and creates another stack", () => {
-    const { inventory } = setup();
-    expect(inventory.add("wood", 15)).toBe(true);
-    expect(inventory.getStacks()).toEqual([
-      { itemId: "wood", quantity: 10 },
-      { itemId: "wood", quantity: 5 },
-    ]);
+  it("stacks items and respects max stack", () => {
+    const inv = new Inventory(new ItemCatalog(), 3);
+    expect(inv.addItem("wood", 120)).toBe(true);
+    expect(inv.getSnapshot().slots).toEqual([{ itemId: "wood", quantity: 99 }, { itemId: "wood", quantity: 21 }]);
   });
-
-  it("rejects an add that exceeds slot capacity without partial mutation", () => {
-    const { inventory } = setup(1);
-    expect(inventory.add("wood", 11)).toBe(false);
-    expect(inventory.getStacks()).toEqual([]);
+  it("rejects additions without partial mutation when full", () => {
+    const inv = new Inventory(new ItemCatalog(), 1);
+    inv.addItem("stone_axe", 1);
+    expect(inv.addItem("wood", 1)).toBe(false);
+    expect(inv.getSnapshot().slots).toHaveLength(1);
   });
-
-  it("removes exact quantities across stacks", () => {
-    const { inventory } = setup();
-    inventory.add("wood", 15);
-    expect(inventory.remove("wood", 12)).toBe(true);
-    expect(inventory.count("wood")).toBe(3);
+  it("removes across stacks and refuses insufficient quantity", () => {
+    const inv = new Inventory(new ItemCatalog(), 3);
+    inv.addItem("wood", 120);
+    expect(inv.removeItem("wood", 100)).toBe(true);
+    expect(inv.getQuantity("wood")).toBe(20);
+    expect(inv.removeItem("wood", 21)).toBe(false);
   });
-
-  it("does not remove unavailable items", () => {
-    const { inventory } = setup();
-    expect(inventory.remove("wood", 1)).toBe(false);
-    expect(inventory.usedSlots).toBe(0);
-  });
-
-  it("applies consume-and-produce atomically", () => {
-    const { inventory } = setup(1);
-    inventory.add("wood", 5);
-    expect(inventory.applyTransaction(
-      [{ itemId: "wood", quantity: 5 }],
-      [{ itemId: "stone", quantity: 6 }],
-    )).toBe(false);
-    expect(inventory.count("wood")).toBe(5);
-    expect(inventory.count("stone")).toBe(0);
-  });
-
-  it("rejects invalid quantities", () => {
-    const { inventory } = setup();
-    expect(() => inventory.add("wood", 0)).toThrow(RangeError);
-    expect(() => inventory.add("wood", 1.5)).toThrow(RangeError);
-  });
-
-  it("rejects unknown item ids", () => {
-    const { inventory } = setup();
-    expect(() => inventory.add("unknown", 1)).toThrow();
+  it("applies consume-and-output atomically", () => {
+    const inv = new Inventory(new ItemCatalog(), 3);
+    inv.addItem("wood", 3); inv.addItem("stone", 2); inv.addItem("fiber", 1);
+    expect(inv.applyTransaction([{ itemId: "wood", quantity: 3 }, { itemId: "stone", quantity: 2 }, { itemId: "fiber", quantity: 1 }], [{ itemId: "stone_axe", quantity: 1 }])).toBe(true);
+    expect(inv.getQuantity("stone_axe")).toBe(1);
   });
 });

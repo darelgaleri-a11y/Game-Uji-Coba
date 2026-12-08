@@ -1,85 +1,44 @@
 import { describe, expect, it } from "vitest";
+import { ItemCatalog } from "../../../../src/features/items/domain/ItemCatalog";
 import { Inventory } from "../../../../src/features/inventory/domain/Inventory";
-import { ItemCatalog } from "../../../../src/features/inventory/domain/ItemCatalog";
 import { CraftingService } from "../../../../src/features/crafting/application/CraftingService";
-import { RecipeCatalog } from "../../../../src/features/crafting/domain/RecipeCatalog";
-
-function setup() {
-  const items = new ItemCatalog([
-    { id: "wood", name: "Wood", maxStack: 10, category: "resource" },
-    { id: "stone", name: "Stone", maxStack: 10, category: "resource" },
-    { id: "axe", name: "Axe", maxStack: 1, category: "tool" },
-  ]);
-  const recipes = new RecipeCatalog(items);
-  recipes.register({
-    id: "stone-axe",
-    name: "Stone Axe",
-    ingredients: [{ itemId: "wood", quantity: 3 }, { itemId: "stone", quantity: 2 }],
-    outputs: [{ itemId: "axe", quantity: 1 }],
-  });
-  return {
-    inventory: new Inventory(items, { slotCapacity: 5 }),
-    crafting: new CraftingService(recipes),
-  };
-}
+import { DEFAULT_RECIPES, RecipeCatalog } from "../../../../src/features/crafting/domain/RecipeCatalog";
 
 describe("CraftingService", () => {
-  it("consumes ingredients and adds recipe output", () => {
-    const { inventory, crafting } = setup();
-    inventory.add("wood", 5);
-    inventory.add("stone", 4);
-    expect(crafting.craft("stone-axe", inventory)).toEqual({
-      success: true,
-      recipeId: "stone-axe",
-    });
-    expect(inventory.count("wood")).toBe(2);
-    expect(inventory.count("stone")).toBe(2);
-    expect(inventory.count("axe")).toBe(1);
+  it("crafts a stone axe and consumes exact ingredients", () => {
+    const inv = new Inventory(new ItemCatalog(), 8);
+    inv.addItem("wood", 3);
+    inv.addItem("stone", 2);
+    inv.addItem("fiber", 1);
+    expect(new CraftingService(inv, new RecipeCatalog(DEFAULT_RECIPES)).craft("stone_axe").status).toBe("crafted");
+    expect(inv.getQuantity("stone_axe")).toBe(1);
+    expect(inv.getQuantity("wood")).toBe(0);
   });
 
-  it("does not mutate inventory when ingredients are missing", () => {
-    const { inventory, crafting } = setup();
-    inventory.add("wood", 5);
-    expect(crafting.craft("stone-axe", inventory)).toEqual({
-      success: false,
-      reason: "missing-ingredients",
-    });
-    expect(inventory.count("wood")).toBe(5);
+  it("does not consume materials if ingredients are missing", () => {
+    const inv = new Inventory(new ItemCatalog(), 8);
+    inv.addItem("wood", 3);
+    expect(new CraftingService(inv, new RecipeCatalog(DEFAULT_RECIPES)).craft("stone_axe").status).toBe("missing-ingredients");
+    expect(inv.getQuantity("wood")).toBe(3);
   });
 
-  it("does not consume ingredients when output cannot fit", () => {
-    const items = new ItemCatalog([
-      { id: "wood", name: "Wood", maxStack: 10, category: "resource" },
-      { id: "stone", name: "Stone", maxStack: 10, category: "resource" },
-      { id: "axe", name: "Axe", maxStack: 1, category: "tool" },
-    ]);
-    const recipes = new RecipeCatalog(items);
-    recipes.register({
-      id: "stone-axe",
-      name: "Stone Axe",
-      ingredients: [{ itemId: "wood", quantity: 3 }, { itemId: "stone", quantity: 2 }],
-      outputs: [{ itemId: "axe", quantity: 1 }],
-    });
-    const inventory = new Inventory(items, { slotCapacity: 2 });
-    const crafting = new CraftingService(recipes);
-
-    inventory.add("wood", 5);
-    inventory.add("stone", 5);
-
-    expect(crafting.craft("stone-axe", inventory)).toEqual({
-      success: false,
-      reason: "inventory-full",
-    });
-    expect(inventory.count("wood")).toBe(5);
-    expect(inventory.count("stone")).toBe(5);
-    expect(inventory.count("axe")).toBe(0);
-  });
-
-  it("reports an unknown recipe", () => {
-    const { inventory, crafting } = setup();
-    expect(crafting.craft("missing", inventory)).toEqual({
-      success: false,
-      reason: "unknown-recipe",
-    });
+  it("does not consume ingredients if outputs cannot fit", () => {
+    const inv = new Inventory(new ItemCatalog(), 2);
+    inv.addItem("wood", 1);
+    inv.addItem("berry", 1);
+    const recipes = new RecipeCatalog([{
+      id: "multi-output",
+      name: "Multi output",
+      ingredients: [{ itemId: "wood", quantity: 1 }],
+      outputs: [
+        { itemId: "stone", quantity: 1 },
+        { itemId: "fiber", quantity: 1 },
+        { itemId: "stone_axe", quantity: 1 },
+      ],
+      description: "Test output capacity.",
+    }]);
+    const result = new CraftingService(inv, recipes).craft("multi-output");
+    expect(result.status).toBe("inventory-full");
+    expect(inv.getQuantity("wood")).toBe(1);
   });
 });

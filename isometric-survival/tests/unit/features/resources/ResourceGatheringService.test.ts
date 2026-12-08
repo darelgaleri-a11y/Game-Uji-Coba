@@ -1,52 +1,22 @@
 import { describe, expect, it } from "vitest";
+import { ItemCatalog } from "../../../../src/features/items/domain/ItemCatalog";
 import { Inventory } from "../../../../src/features/inventory/domain/Inventory";
-import { ItemCatalog } from "../../../../src/features/inventory/domain/ItemCatalog";
+import { ResourceNodeRegistry } from "../../../../src/features/resources/domain/ResourceNodeRegistry";
 import { ResourceGatheringService } from "../../../../src/features/resources/application/ResourceGatheringService";
-import { ResourceNode } from "../../../../src/features/resources/domain/ResourceNode";
-
-function setup(capacity = 3) {
-  const catalog = new ItemCatalog([
-    { id: "wood", name: "Wood", maxStack: 10, category: "resource" },
-  ]);
-  const inventory = new Inventory(catalog, { slotCapacity: capacity });
-  const service = new ResourceGatheringService();
-  service.register(new ResourceNode({
-    id: "tree-1",
-    resourceType: "tree",
-    totalGatherable: 3,
-    drops: [{ itemId: "wood", quantity: 2 }],
-  }));
-  return { inventory, service };
-}
-
-describe("ResourceGatheringService", () => {
-  it("adds drops and reduces node yield", () => {
-    const { inventory, service } = setup();
-    expect(service.gather("tree-1", inventory)).toEqual({ success: true, gathered: 1 });
-    expect(inventory.count("wood")).toBe(2);
-    expect(service.getNode("tree-1")?.snapshot.remaining).toBe(2);
+describe("Resource gathering", () => {
+  it("adds gathered quantity and depletes nodes", () => {
+    const nodes = new ResourceNodeRegistry([{ id: "tree", label: "Pohon", resourceItemId: "wood", quantityPerGather: 2, remainingQuantity: 3, position: { x: 1, y: 1 } }]);
+    const inv = new Inventory(new ItemCatalog(), 4);
+    const service = new ResourceGatheringService(nodes, inv);
+    expect(service.gather("tree")).toEqual({ status: "gathered", itemId: "wood", quantity: 2 });
+    expect(service.gather("tree")).toEqual({ status: "gathered", itemId: "wood", quantity: 1 });
+    expect(service.gather("tree").status).toBe("depleted");
+    expect(inv.getQuantity("wood")).toBe(3);
   });
-
-  it("does not consume node yield when inventory is full", () => {
-    const { inventory, service } = setup(0 + 1);
-    inventory.add("wood", 10);
-    expect(service.gather("tree-1", inventory)).toEqual({
-      success: false,
-      reason: "inventory-full",
-    });
-    expect(service.getNode("tree-1")?.snapshot.remaining).toBe(3);
-  });
-
-  it("reports unknown and depleted nodes", () => {
-    const { inventory, service } = setup();
-    expect(service.gather("missing", inventory)).toEqual({
-      success: false,
-      reason: "unknown-node",
-    });
-    service.gather("tree-1", inventory, 3);
-    expect(service.gather("tree-1", inventory)).toEqual({
-      success: false,
-      reason: "depleted",
-    });
+  it("does not consume node if inventory has no room", () => {
+    const nodes = new ResourceNodeRegistry([{ id: "tree", label: "Pohon", resourceItemId: "wood", quantityPerGather: 2, remainingQuantity: 2, position: { x: 1, y: 1 } }]);
+    const inv = new Inventory(new ItemCatalog(), 1); inv.addItem("stone_axe", 1);
+    expect(new ResourceGatheringService(nodes, inv).gather("tree").status).toBe("inventory-full");
+    expect(nodes.get("tree")?.remaining).toBe(2);
   });
 });

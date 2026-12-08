@@ -1,152 +1,72 @@
-import type { ItemCatalog } from "./ItemCatalog";
+import { ItemCatalog } from "../../items/domain/ItemCatalog";
+export interface ItemStack { readonly itemId: string; readonly quantity: number; }
+export interface InventoryChange { readonly itemId: string; readonly quantity: number; }
+export interface InventorySnapshot { readonly capacity: number; readonly slots: readonly ItemStack[]; }
 
-export interface ItemStack {
-  readonly itemId: string;
-  readonly quantity: number;
+function validateQuantity(quantity: number): void {
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new RangeError("Quantity harus bilangan bulat positif.");
 }
 
-export interface ItemAmount {
-  readonly itemId: string;
-  readonly quantity: number;
-}
-
-export interface InventoryOptions {
-  readonly slotCapacity: number;
-}
-
-/**
- * Inventory is an in-memory domain aggregate. Persistence is intentionally
- * deferred to M7; callers receive immutable snapshots.
- */
+/** Inventory aggregate dengan slot, stack, dan transaksi atomik. */
 export class Inventory {
-  private readonly catalog: ItemCatalog;
-  private readonly slotCapacity: number;
-  private stacks: ItemStack[] = [];
-
-  constructor(catalog: ItemCatalog, options: InventoryOptions) {
-    if (!Number.isInteger(options.slotCapacity) || options.slotCapacity < 1) {
-      throw new RangeError("slotCapacity harus bilangan bulat minimal 1.");
-    }
-    this.catalog = catalog;
-    this.slotCapacity = options.slotCapacity;
+  private slots: ItemStack[] = [];
+  constructor(private readonly catalog: ItemCatalog, private readonly capacity = 20) {
+    if (!Number.isSafeInteger(capacity) || capacity <= 0) throw new RangeError("Kapasitas harus bilangan bulat positif.");
   }
-
-  get capacity(): number {
-    return this.slotCapacity;
+  getSnapshot(): InventorySnapshot {
+    return { capacity: this.capacity, slots: this.slots.map((slot) => ({ ...slot })) };
   }
-
-  get usedSlots(): number {
-    return this.stacks.length;
+  getQuantity(itemId: string): number {
+    return this.slots.filter((slot) => slot.itemId === itemId).reduce((sum, slot) => sum + slot.quantity, 0);
   }
-
-  getStacks(): readonly ItemStack[] {
-    return this.stacks.map((stack) => ({ ...stack }));
-  }
-
-  count(itemId: string): number {
-    return this.stacks
-      .filter((stack) => stack.itemId === itemId)
-      .reduce((total, stack) => total + stack.quantity, 0);
-  }
-
   canAdd(itemId: string, quantity: number): boolean {
-    this.assertQuantity(quantity);
-    const item = this.catalog.get(itemId);
-    const current = this.stacks
-      .filter((stack) => stack.itemId === itemId)
-      .reduce((total, stack) => total + stack.quantity, 0);
-    const freeInExisting = this.stacks
-      .filter((stack) => stack.itemId === itemId)
-      .reduce((total, stack) => total + (item.maxStack - stack.quantity), 0);
-    const remaining = Math.max(0, quantity - freeInExisting);
-    const newSlots = Math.ceil(remaining / item.maxStack);
-    return current + quantity >= current && this.stacks.length + newSlots <= this.slotCapacity;
+    validateQuantity(quantity);
+    const maxStack = this.catalog.require(itemId).maxStack;
+    const room = this.slots.filter((slot) => slot.itemId === itemId).reduce((sum, slot) => sum + maxStack - slot.quantity, 0);
+    const newSlots = Math.ceil(Math.max(0, quantity - room) / maxStack);
+    return this.slots.length + newSlots <= this.capacity;
   }
-
-  add(itemId: string, quantity: number): boolean {
-    return this.applyTransaction([], [{ itemId, quantity }]);
-  }
-
-  remove(itemId: string, quantity: number): boolean {
-    return this.applyTransaction([{ itemId, quantity }], []);
-  }
-
-  has(items: readonly ItemAmount[]): boolean {
-    const required = this.aggregate(items);
-    for (const [itemId, quantity] of required) {
-      if (this.count(itemId) < quantity) return false;
+  addItem(itemId: string, quantity: number): boolean {
+    validateQuantity(quantity);
+    if (!this.canAdd(itemId, quantity)) return false;
+    const maxStack = this.catalog.require(itemId).maxStack;
+    const next = this.slots.map((slot) => ({ ...slot }));
+    let remaining = quantity;
+    for (let i = 0; i < next.length && remaining > 0; i += 1) {
+      const slot = next[i];
+      if (!slot || slot.itemId !== itemId) continue;
+      const added = Math.min(maxStack - slot.quantity, remaining);
+      next[i] = { itemId, quantity: slot.quantity + added };
+      remaining -= added;
     }
+    while (remaining > 0) {
+      const added = Math.min(maxStack, remaining);
+      next.push({ itemId, quantity: added });
+      remaining -= added;
+    }
+    this.slots = next;
     return true;
   }
-
-  /**
-   * Atomically removes ingredients and adds outputs. Inventory remains
-   * unchanged if ingredients are missing, definitions are invalid, or output
-   * does not fit.
-   */
-  applyTransaction(
-    consumed: readonly ItemAmount[],
-    produced: readonly ItemAmount[],
-  ): boolean {
-    const removeTotals = this.aggregate(consumed);
-    const addTotals = this.aggregate(produced);
-
-    for (const [itemId, quantity] of removeTotals) {
-      if (this.count(itemId) < quantity) return false;
+  removeItem(itemId: string, quantity: number): boolean {
+    validateQuantity(quantity);
+    if (this.getQuantity(itemId) < quantity) return false;
+    let remaining = quantity;
+    const next: ItemStack[] = [];
+    for (const slot of this.slots) {
+      if (slot.itemId !== itemId || remaining === 0) { next.push({ ...slot }); continue; }
+      const removed = Math.min(slot.quantity, remaining);
+      remaining -= removed;
+      if (slot.quantity > removed) next.push({ itemId, quantity: slot.quantity - removed });
     }
-
-    const next = this.stacks.map((stack) => ({ ...stack }));
-    for (const [itemId, quantity] of removeTotals) {
-      let remaining = quantity;
-      for (let index = next.length - 1; index >= 0 && remaining > 0; index -= 1) {
-        const stack = next[index];
-        if (!stack || stack.itemId !== itemId) continue;
-        const removed = Math.min(stack.quantity, remaining);
-        const nextQuantity = stack.quantity - removed;
-        remaining -= removed;
-        if (nextQuantity === 0) next.splice(index, 1);
-        else next[index] = { itemId, quantity: nextQuantity };
-      }
-    }
-
-    for (const [itemId, quantity] of addTotals) {
-      const definition = this.catalog.get(itemId);
-      let remaining = quantity;
-
-      for (let index = 0; index < next.length && remaining > 0; index += 1) {
-        const stack = next[index];
-        if (!stack || stack.itemId !== itemId) continue;
-        const room = definition.maxStack - stack.quantity;
-        const added = Math.min(room, remaining);
-        next[index] = { itemId, quantity: stack.quantity + added };
-        remaining -= added;
-      }
-
-      while (remaining > 0) {
-        if (next.length >= this.slotCapacity) return false;
-        const added = Math.min(definition.maxStack, remaining);
-        next.push({ itemId, quantity: added });
-        remaining -= added;
-      }
-    }
-
-    this.stacks = next;
+    this.slots = next;
     return true;
   }
-
-  private aggregate(items: readonly ItemAmount[]): Map<string, number> {
-    const totals = new Map<string, number>();
-    for (const entry of items) {
-      this.assertQuantity(entry.quantity);
-      this.catalog.get(entry.itemId);
-      totals.set(entry.itemId, (totals.get(entry.itemId) ?? 0) + entry.quantity);
-    }
-    return totals;
-  }
-
-  private assertQuantity(quantity: number): void {
-    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
-      throw new RangeError("quantity harus bilangan bulat positif.");
-    }
+  applyTransaction(removals: readonly InventoryChange[], additions: readonly InventoryChange[]): boolean {
+    const draft = new Inventory(this.catalog, this.capacity);
+    draft.slots = this.slots.map((slot) => ({ ...slot }));
+    for (const change of removals) if (!draft.removeItem(change.itemId, change.quantity)) return false;
+    for (const change of additions) if (!draft.addItem(change.itemId, change.quantity)) return false;
+    this.slots = draft.slots;
+    return true;
   }
 }
