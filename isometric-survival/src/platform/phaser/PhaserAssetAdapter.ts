@@ -173,9 +173,8 @@ export class PhaserAssetAdapter<Texture> {
 
       loader.on(completeEvent, onComplete);      loader.on("loaderror", onLoadError);
 
-      this.scene.events.once("shutdown", onSceneShutdown);
-      this.scene.events.once("destroy", onSceneShutdown);
-
+      this.scene.events.on("shutdown", onSceneShutdown);
+this.scene.events.on("destroy", onSceneShutdown);
       try {
         loader.image(key, url);
 
