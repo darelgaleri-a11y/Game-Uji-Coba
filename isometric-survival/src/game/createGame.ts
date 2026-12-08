@@ -1,14 +1,8 @@
-import Phaser from "phaser";
-import { IntegrationScene } from "./scenes/IntegrationScene";
-import {
-  PHASER_RUNTIME_CONTEXT_KEY,
-  type PhaserRuntimeContext,
-} from "../platform/phaser/PhaserRuntimeContext";
 
-export function createGame(
-  parent: HTMLElement,
-  runtimeContext: PhaserRuntimeContext,
-): Phaser.Game {
+import Phaser from "phaser";
+import { WorldScene } from "../platform/phaser/scenes/WorldScene";
+
+export function createGame(parent: HTMLElement): Phaser.Game {
   const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
 
@@ -19,16 +13,7 @@ export function createGame(
 
     backgroundColor: "#101820",
 
-    scene: [IntegrationScene],
-
-    callbacks: {
-      preBoot: (game) => {
-        game.registry.set(
-          PHASER_RUNTIME_CONTEXT_KEY,
-          runtimeContext,
-        );
-      },
-    },
+    scene: [WorldScene],
 
     scale: {
       mode: Phaser.Scale.RESIZE,

@@ -1,27 +1,36 @@
+
 # Changelog
+
+All notable project changes are recorded here.
+
 ## [Unreleased]
 
-### Added
-- Integrasi runtime context dengan Phaser.
-- Integrasi AssetManager dan PhaserAssetAdapter.
-- Pengujian lifecycle asset adapter.
-Semua perubahan penting dicatat di sini.
+### Added - M3 Isometric World
 
-Format mengikuti prinsip Keep a Changelog. Versi mengikuti Semantic Versioning ketika proyek mulai merilis versi.
+- Isometric coordinate conversion.
+- Chunk coordinate utilities.
+- Deterministic chunk generator.
+- Chunk manager.
+- Isometric Phaser tilemap renderer.
+- Procedural terrain atlas.
+- Camera pan controls.
+- Camera zoom controls.
+- Foot-point depth sorting.
+- Chunk loading and unloading.
+- World unit tests.
 
-## [0.0.0] - 2026-12-06
+### Architecture
 
-### Added
-- Fondasi Vite dan TypeScript.
-- Integrasi Phaser 3.90.0.
-- IntegrationScene untuk pemeriksaan awal canvas.
-- Konfigurasi strict TypeScript.
-- Konfigurasi Vitest dan test dasar.
-- Dokumentasi M1.05.
-- Aturan Git dan EditorConfig.
-- GitHub Actions workflow untuk typecheck, test, dan build.
+- World domain separated from Phaser rendering.
+- Chunk generation independent of rendering.
+- Phaser tilemap handled by platform adapter.
+- Camera controls handled by WorldScene.
+- Chunk resources cleaned during scene shutdown.
 
 ### Notes
-- Belum merupakan rilis game.
-- Belum ada gameplay survival yang selesai.
-- Status test lokal harus dicatat berdasarkan hasil eksekusi aktual.
+
+- Terrain graphics are procedural placeholders.
+- Player movement belongs to M4.
+- Collision belongs to M4.
+- Final art assets are not included.
+- Local validation is pending.

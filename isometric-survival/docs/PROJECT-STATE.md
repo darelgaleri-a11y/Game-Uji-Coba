@@ -1,77 +1,120 @@
-# Project State
 
-Dokumen ini adalah ringkasan kondisi proyek yang harus diperbarui setelah setiap milestone.
+# Project State
 
 ## Identitas
 
-- Nama proyek: Isometric Survival
-- Repository: `darelgaleri-a11y/Game-Uji-Coba`
-- Folder aplikasi: `isometric-survival/`
-- Default branch yang diperiksa: `main`
-- Pendekatan: Hybrid Modular Game Architecture
+- Nama: Isometric Survival
+- Repository: darelgaleri-a11y/Game-Uji-Coba
+- Application folder: isometric-survival
 - Engine: Phaser 3.90.0
-- Bahasa: TypeScript
+- Language: TypeScript
 - Build: Vite
 - Test: Vitest
+- Architecture: Hybrid Modular Game Architecture
 
-## Kondisi repository saat pemeriksaan statis
+## GitHub checkpoint
 
-Tanggal pemeriksaan: 2026-12-06.
+- Branch: main
+- Commit diperiksa: a481ed4
+- Pemeriksaan: static repository inspection
 
-File yang ditemukan:
-- `package.json`
-- `package-lock.json`
-- `tsconfig.json`
-- `vite.config.ts`
-- `vitest.config.ts`
-- `index.html`
-- `src/main.ts`
-- `src/game/createGame.ts`
-- `src/game/scenes/IntegrationScene.ts`
-- `tests/unit/test-runner.test.ts`
-- `.gitignore`
+## Status Milestone
 
-Konfigurasi yang terlihat:
-- Phaser 3.90.0 terdaftar sebagai dependency.
-- TypeScript strict mode aktif.
-- Script `typecheck`, `test`, dan `build` tersedia.
-- Test runner menggunakan environment Node.
-- IntegrationScene menampilkan teks status Phaser.
-- HMR dispose memanggil `game.destroy(true)`.
+| Milestone | Status |
+|---|---|
+| M0 Design | Complete |
+| M1 Foundation | Complete |
+| M2 Core Architecture | Complete through M2.06 |
+| M3 Isometric World | In Progress |
+| M4 Player System | Not Started |
+| M5 Survival System | Not Started |
+| M6 Inventory and Crafting | Not Started |
+| M7 Save System | Not Started |
+| M8 Plugin System | Not Started |
+| M9 Mobile Optimization | Not Started |
+| M10 Final QA | Not Started |
 
-## Status milestone
+M0-M2.06 dinyatakan selesai berdasarkan konfirmasi developer.
 
-| Item | Status | Catatan |
-|---|---|---|
-| M0 Design | Finalized | Dokumen spesifikasi disepakati |
-| M1.01 Vite + TypeScript | Ada di repository | Belum diverifikasi ulang di mesin lokal |
-| M1.02 Phaser integration | Ada di repository | Source integration ditemukan |
-| M1.03 Strict TypeScript | Ada di repository | Strict options ditemukan |
-| M1.04 Vitest setup | Ada di repository | Test dasar ditemukan |
-| M1.05 Git and documentation | Sedang dikerjakan | Terapkan paket dokumentasi ini |
-| M1.06 First canvas | Source tersedia | Runtime browser perlu diverifikasi |
+## M2 Implementation
 
-Status "ada di repository" bukan pernyataan bahwa test lokal telah lulus.
+Core systems yang ditemukan:
 
-## Perintah verifikasi
+- GameRuntime
+- Application Bootstrap
+- Typed Event Bus
+- State Manager
+- Lifecycle Manager
+- Plugin Manager
+- Asset Manager
+- Performance Manager
+- Phaser adapters
 
-Jalankan dari folder `isometric-survival/`:
+## M3 Implementation
 
-```powershell
-npm ci
+Target:
+
+- Isometric coordinate system
+- Tilemap rendering
+- Camera controls
+- Depth sorting
+- Chunk Manager
+- Deterministic chunk generation
+- Chunk loading
+- Chunk unloading
+
+Baseline:
+
+- Tile size: 64 x 32
+- Chunk size: 16 x 16
+- Active chunks: 3 x 3
+- World generation: Seed-based
+- Initial seed: isometric-survival-world-v1
+
+Implementation package has been prepared.
+Local validation is pending.
+
+## Verification
+
+Run from isometric-survival:
+
 npm run typecheck
-npm run test
+npm test
 npm run build
-```
+npm run dev
 
-Simpan output aktual di `TEST-RESULTS.md`.
+## Validation Policy
 
-## Aturan pembaruan
+GitHub source inspection is not equivalent to local test execution.
 
-Setelah milestone selesai:
-1. Perbarui status milestone.
-2. Catat commit SHA.
-3. Catat perintah yang dijalankan.
-4. Catat hasil test.
-5. Catat masalah yang belum selesai.
-6. Jangan mengubah status menjadi lulus tanpa bukti.
+Do not mark M3 complete until:
+
+1. Typecheck passes.
+2. Unit tests pass.
+3. Production build passes.
+4. Isometric world appears in browser.
+5. Camera movement works.
+6. Chunk loading works.
+7. Chunk unloading works.
+8. No critical browser console errors.
+
+## Responsibilities
+
+ChatGPT:
+- Architecture
+- Source code
+- Unit tests
+- Integration design
+- Bug analysis
+- Documentation
+
+Developer:
+- Apply files
+- Run commands
+- Browser testing
+- Physical device testing
+- Git management
+
+## Current Status
+
+Active milestone: M3 - Isometric World

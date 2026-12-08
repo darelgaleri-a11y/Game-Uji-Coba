@@ -1,167 +1,172 @@
+
 # Milestones
-
-## Prinsip
-
-- Kerjakan satu milestone dalam satu waktu.
-- Jangan memulai milestone berikutnya sebelum acceptance criteria terpenuhi.
-- Simpan hasil test dan commit SHA.
-- Jika test gagal, perbaiki milestone aktif terlebih dahulu.
 
 ## M0 - Design
 
-Status: Finalized
-
-Hasil:
-- Spesifikasi game.
-- Arsitektur target.
-- Target perangkat.
-- Pembagian tanggung jawab.
+Status: Complete
 
 ## M1 - Project Foundation
 
-### M1.01 - Vite dan TypeScript
-Status repository: source/config ditemukan.
-
-### M1.02 - Integrasi Phaser
-Status repository: dependency dan game bootstrap ditemukan.
-
-### M1.03 - Strict TypeScript
-Status repository: strict configuration ditemukan.
-
-### M1.04 - Test setup
-Status repository: Vitest config dan test dasar ditemukan.
-
-### M1.05 - Git dan dokumentasi
-Status: menunggu penerapan paket dokumentasi.
-
-Hasil:
-- README repository dan aplikasi.
-- Architecture documentation.
-- Coding rules.
-- Project state.
-- Decision records.
-- Milestone records.
-- Changelog.
-- Test results.
-- Git workflow.
-- EditorConfig.
-- GitHub Actions CI.
-
-### M1.06 - First canvas
-Status repository: IntegrationScene dan Phaser canvas bootstrap ditemukan. Runtime browser harus diverifikasi.
-
-Acceptance criteria M1:
-- `npm ci` berhasil.
-- `npm run typecheck` berhasil.
-- `npm run test` berhasil.
-- `npm run build` berhasil.
-- Browser menampilkan canvas Phaser.
-- Tidak ada error console kritis.
+Status: Complete
 
 ## M2 - Core Architecture
 
-- Application bootstrap.
-- Typed Event Bus.
-- Lifecycle management.
-- State manager.
-- Plugin registry dasar.
-- Asset manager.
-- Performance service.
-### M2.05 — Phaser Asset Adapter Integration
+Status: Complete through M2.06
 
-Status: In progress — awaiting local validation.
-
-Pekerjaan:
-- Inject runtime context ke Phaser.
-- Hubungkan AssetManager dengan Phaser Scene.
-- Integrasikan PhaserAssetAdapter.
-- Integrasikan lifecycle cleanup.
-- Validasi asset loading dan unloading.
-
-Acceptance criteria:
-- Asset dapat dimuat melalui AssetManager.
-- Texture tersedia di Phaser.
-- Pending load dapat dibatalkan.
-- Cleanup tidak meninggalkan listener.
-- Unit test lulus.
-- Browser menampilkan status ASSET: READY.
+Systems:
+- Game Runtime
+- Application Bootstrap
+- Typed Event Bus
+- Plugin Manager
+- State Manager
+- Asset Manager
+- Performance Manager
+- Lifecycle Management
 
 ## M3 - Isometric World
 
-- Grid coordinate utilities.
-- Tile rendering.
-- Depth sorting.
-- Camera.
-- Chunk manager.
-- Deterministic chunk generation.
-- Chunk load/unload.
+Status: In Progress
+
+### M3.01 - Coordinate System
+
+- Tile to world conversion
+- World to tile conversion
+- Negative coordinate support
+- Coordinate unit tests
+
+### M3.02 - Tilemap
+
+- Procedural terrain atlas
+- Isometric Phaser Tilemap
+- Ground rendering
+- Chunk-based rendering
+
+### M3.03 - Camera
+
+- Camera initialization
+- Camera pan
+- Camera zoom
+- Responsive viewport
+
+### M3.04 - Depth Sorting
+
+- Foot-point depth calculation
+- Phaser depth adapter
+- Depth unit tests
+
+### M3.05 - Chunk Manager
+
+- Chunk coordinate
+- Chunk key
+- Active chunk tracking
+- Chunk neighborhood
+
+### M3.06 - Chunk Generation
+
+- Deterministic seed
+- Coordinate-based generation
+- 16 x 16 tile generation
+
+### M3.07 - Chunk Loading
+
+- Active chunk generation
+- Phaser tilemap creation
+- Chunk rendering
+
+### M3.08 - Chunk Unloading
+
+- Inactive chunk detection
+- Tilemap destruction
+- Cache cleanup
+- Memory cleanup
+
+### M3 Acceptance Criteria
+
+- Isometric world visible.
+- Camera can move.
+- Chunks can load.
+- Chunks can unload.
+- World coordinates remain consistent.
+- Unit tests pass.
+- Typecheck passes.
+- Production build succeeds.
 
 ## M4 - Player System
 
-- Player domain model.
-- Movement.
-- Collision.
-- Animation.
-- Keyboard dan touch input.
-- Interaction.
+- Player Entity
+- Player Movement
+- Animation
+- Collision
+- Touch Controls
+- Keyboard Controls
+- Interaction System
 
 ## M5 - Survival System
 
-- Health.
-- Hunger.
-- Thirst.
-- Stamina.
-- Fixed-tick simulation.
-- Survival state machine.
+- Health
+- Hunger
+- Thirst
+- Stamina
+- Fixed Tick Simulation
+- State Machine
 
-## M6 - Inventory, Resource, Crafting, Building
+## M6 - Inventory and Crafting
 
-- Resource gathering.
-- Inventory.
-- Item definition.
-- Item stacking.
-- Recipe validation.
-- Crafting.
-- Basic building.
+- Resource Nodes
+- Gathering
+- Inventory
+- Item Definition
+- Item Stacking
+- Crafting Recipes
+- Basic Building
 
 ## M7 - Save System
 
-- IndexedDB adapter.
-- Save schema.
-- Migration.
-- Autosave.
-- Manual save.
-- Export/import.
-- Error recovery.
+- IndexedDB
+- Save Repository
+- Autosave
+- Manual Save
+- Migration
+- Export
+- Import
 
 ## M8 - Plugin System
 
-- Plugin API.
-- Registry.
-- Lifecycle.
-- Dependency validation.
-- Capability permissions.
-- Content pack validation.
-- Staging dan rollback.
+- Plugin Registry
+- Plugin API
+- Plugin Lifecycle
+- Dependencies
+- Permissions
+- Content Pack
+- Integrity Check
+- Rollback
 
 ## M9 - Mobile Optimization
 
-- Responsive UI.
-- Touch controls.
-- Quality presets.
-- Asset loading.
-- PWA.
-- Offline cache.
-- Device profiling.
+- Responsive Layout
+- Touch UI
+- Quality Settings
+- Asset Optimization
+- Chunk Performance
+- PWA
+- Service Worker
+- Offline Cache
 
 ## M10 - Final QA
 
-- Regression testing.
-- Browser compatibility.
-- Physical device testing.
-- Security review.
-- Performance review.
-- Production build.
-- Deployment.
+- Regression Test
+- Browser Test
+- Performance Test
+- Security Review
+- Storage Review
+- Mobile Device Test
+- Production Build
+- Deployment
 
-Multiplayer menjadi proyek lanjutan terpisah setelah MVP stabil.
+## Development Rules
+
+- One milestone at a time.
+- Do not skip acceptance criteria.
+- Do not claim tests pass without actual results.
+- Preserve previous working systems.
+- Record important changes in CHANGELOG.md.
