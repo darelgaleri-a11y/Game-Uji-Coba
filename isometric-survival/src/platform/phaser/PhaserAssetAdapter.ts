@@ -24,14 +24,16 @@ export interface PhaserSceneAssetHost<Texture> {
   readonly events: PhaserEventEmitterLike;
 }
 
-/**
- * Registers Phaser image textures with the framework-independent AssetManager.
- * The adapter rejects pending loads if its scene shuts down or is destroyed.
- */
 export class PhaserAssetAdapter<Texture> {
   private readonly scene: PhaserSceneAssetHost<Texture>;
+
   private readonly assets: AssetManager<Record<string, unknown>>;
+
   private readonly ownedTextureKeys = new Set<string>();
+
+  private readonly pendingCancellations = new Set<() => void>();
+
+  private disposed = false;
 
   constructor(
     scene: PhaserSceneAssetHost<Texture>,
@@ -42,12 +44,16 @@ export class PhaserAssetAdapter<Texture> {
   }
 
   registerImage(key: string, url: string): void {
+    this.assertAvailable();
+
     if (key.trim().length === 0) {
       throw new Error("Asset image key tidak boleh kosong.");
     }
 
     if (url.trim().length === 0) {
-      throw new Error(`URL image untuk asset "${key}" tidak boleh kosong.`);
+      throw new Error(
+        `URL image untuk asset "${key}" tidak boleh kosong.`,
+      );
     }
 
     this.assets.register(key, {
@@ -56,7 +62,25 @@ export class PhaserAssetAdapter<Texture> {
     });
   }
 
+  dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+
+    this.disposed = true;
+
+    for (const cancel of [...this.pendingCancellations]) {
+      cancel();
+    }
+  }
+
   private loadImage(key: string, url: string): Promise<unknown> {
+    if (this.disposed) {
+      return Promise.reject(
+        new Error("PhaserAssetAdapter sudah di-dispose."),
+      );
+    }
+
     if (this.scene.textures.exists(key)) {
       return Promise.resolve(this.scene.textures.get(key));
     }
@@ -66,12 +90,16 @@ export class PhaserAssetAdapter<Texture> {
 
     return new Promise<unknown>((resolve, reject) => {
       let settled = false;
+      let cancelPending: () => void = () => undefined;
 
       const cleanup = (): void => {
         loader.off(completeEvent, onComplete);
         loader.off("loaderror", onLoadError);
+
         this.scene.events.off("shutdown", onSceneShutdown);
         this.scene.events.off("destroy", onSceneShutdown);
+
+        this.pendingCancellations.delete(cancelPending);
       };
 
       const finish = (action: () => void): void => {
@@ -84,10 +112,24 @@ export class PhaserAssetAdapter<Texture> {
         action();
       };
 
+      cancelPending = (): void => {
+        finish(() => {
+          reject(
+            new Error(
+              `PhaserAssetAdapter di-dispose sebelum asset "${key}" selesai dimuat.`,
+            ),
+          );
+        });
+      };
+
       const onComplete = (): void => {
         finish(() => {
           if (!this.scene.textures.exists(key)) {
-            reject(new Error(`Texture "${key}" tidak ditemukan setelah load.`));
+            reject(
+              new Error(
+                `Texture "${key}" tidak ditemukan setelah load.`,
+              ),
+            );
             return;
           }
 
@@ -109,18 +151,29 @@ export class PhaserAssetAdapter<Texture> {
         }
 
         finish(() => {
-          reject(new Error(`Gagal memuat image asset "${key}" dari ${url}.`));
+          reject(
+            new Error(
+              `Gagal memuat image asset "${key}" dari ${url}.`,
+            ),
+          );
         });
       };
 
       const onSceneShutdown = (): void => {
         finish(() => {
-          reject(new Error(`Scene berhenti sebelum asset "${key}" selesai dimuat.`));
+          reject(
+            new Error(
+              `Scene berhenti sebelum asset "${key}" selesai dimuat.`,
+            ),
+          );
         });
       };
 
+      this.pendingCancellations.add(cancelPending);
+
       loader.once(completeEvent, onComplete);
       loader.on("loaderror", onLoadError);
+
       this.scene.events.once("shutdown", onSceneShutdown);
       this.scene.events.once("destroy", onSceneShutdown);
 
@@ -145,6 +198,12 @@ export class PhaserAssetAdapter<Texture> {
 
     if (this.scene.textures.exists(key)) {
       this.scene.textures.remove(key);
+    }
+  }
+
+  private assertAvailable(): void {
+    if (this.disposed) {
+      throw new Error("PhaserAssetAdapter sudah di-dispose.");
     }
   }
 }
