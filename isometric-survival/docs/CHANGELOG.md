@@ -1,5 +1,10 @@
 # Changelog
+## [Unreleased]
 
+### Added
+- Integrasi runtime context dengan Phaser.
+- Integrasi AssetManager dan PhaserAssetAdapter.
+- Pengujian lifecycle asset adapter.
 Semua perubahan penting dicatat di sini.
 
 Format mengikuti prinsip Keep a Changelog. Versi mengikuti Semantic Versioning ketika proyek mulai merilis versi.
