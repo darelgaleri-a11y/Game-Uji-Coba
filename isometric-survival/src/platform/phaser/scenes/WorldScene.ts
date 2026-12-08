@@ -109,7 +109,7 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
-  update(_time: number, delta: number): void {
+  override update(_time: number, delta: number): void {
     const camera = this.cameras.main;
     const cursors = this.cursors;
 
