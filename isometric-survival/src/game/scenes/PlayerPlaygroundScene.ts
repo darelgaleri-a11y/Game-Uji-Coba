@@ -226,7 +226,7 @@ export class PlayerPlaygroundScene extends Phaser.Scene {
     this.playerView.update(this.controller.getSnapshot(), 0);
   }
 
-  update(time: number, delta: number): void {
+  override update(time: number, delta: number): void {
     const input = this.inputAdapter.readFrame();
     const player = this.controller.update(
       input.movement,
