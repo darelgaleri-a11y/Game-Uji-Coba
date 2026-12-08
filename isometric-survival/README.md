@@ -4,7 +4,7 @@ Game survival web 2D isometric dengan target browser desktop dan mobile, termasu
 
 ## Status proyek
 
-- Tahap: M1 Project Foundation
+- - Tahap: M2 Core Architecture — M2.05 Asset Adapter Integration
 - Engine: Phaser 3.90.0
 - Bahasa: TypeScript
 - Build tool: Vite
