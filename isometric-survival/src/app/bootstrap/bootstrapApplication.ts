@@ -19,10 +19,7 @@ export function bootstrapApplication(
 ): GameApplication {
   const runtime = createGameRuntime();
 
-  const game = createGame(parent, {
-    assets: runtime.assets,
-    lifecycle: runtime.lifecycle,
-  });
+  const game = createGame(parent);
 
   const performanceAdapter = new PhaserPerformanceAdapter(
     game.events,
