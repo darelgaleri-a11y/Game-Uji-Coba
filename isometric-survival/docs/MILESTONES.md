@@ -67,6 +67,24 @@ Acceptance criteria M1:
 - Plugin registry dasar.
 - Asset manager.
 - Performance service.
+### M2.05 — Phaser Asset Adapter Integration
+
+Status: In progress — awaiting local validation.
+
+Pekerjaan:
+- Inject runtime context ke Phaser.
+- Hubungkan AssetManager dengan Phaser Scene.
+- Integrasikan PhaserAssetAdapter.
+- Integrasikan lifecycle cleanup.
+- Validasi asset loading dan unloading.
+
+Acceptance criteria:
+- Asset dapat dimuat melalui AssetManager.
+- Texture tersedia di Phaser.
+- Pending load dapat dibatalkan.
+- Cleanup tidak meninggalkan listener.
+- Unit test lulus.
+- Browser menampilkan status ASSET: READY.
 
 ## M3 - Isometric World
 
