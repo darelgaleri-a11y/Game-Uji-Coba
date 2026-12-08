@@ -11,18 +11,23 @@ describe("SurvivalSimulation", () => {
     expect(simulation.getState().tick).toBe(1);
   });
 
-  it("produces the same result for equal elapsed active time", () => {
-    const first = new SurvivalSimulation();
-    const second = new SurvivalSimulation();
 
-    for (let index = 0; index < 20; index += 1) {
-      first.advanceFrame(50, true);
-    }
-    for (let index = 0; index < 4; index += 1) {\n      second.advanceFrame(250, true);\n    }
+it("produces the same result for equal elapsed active time", () => {
+  const first = new SurvivalSimulation();
+  const second = new SurvivalSimulation();
 
-    expect(first.getState().vitals).toEqual(second.getState().vitals);
-    expect(first.getState().tick).toBe(second.getState().tick);
-  });
+  for (let index = 0; index < 20; index += 1) {
+    first.advanceFrame(50, true);
+  }
+
+  for (let index = 0; index < 4; index += 1) {
+    second.advanceFrame(250, true);
+  }
+
+  expect(first.getState().vitals).toEqual(second.getState().vitals);
+  expect(first.getState().tick).toBe(second.getState().tick);
+});
+
 
   it("does not simulate while the application is inactive", () => {
     const simulation = new SurvivalSimulation();
