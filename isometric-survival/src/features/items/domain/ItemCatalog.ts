@@ -1,9 +1,11 @@
-import {
-  ItemCatalog as BaseItemCatalog,
-  type ItemDefinition,
-} from "../../inventory/domain/ItemCatalog";
+import { ItemCatalog as BaseItemCatalog } from "../../inventory/domain/ItemCatalog";
 
-export type { ItemDefinition };
+export type ItemDefinition = {
+  id: string;
+  name: string;
+  category: "resource" | "material" | "consumable" | "tool" | "building";
+  maxStack: number;
+};
 export type ItemCategory = ItemDefinition["category"];
 
 const DEFAULT_ITEMS: readonly ItemDefinition[] = [
