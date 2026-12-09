@@ -8,10 +8,12 @@ export class AutosaveController {
   private timerId: number | undefined;
   private saving = false;
   private disposed = false;
+  private readonly save: () => Promise<void>;
   private readonly intervalMs: number;
   private readonly onError: (error: unknown) => void;
 
-  constructor(private readonly save: () => Promise<void>, options: AutosaveControllerOptions = {}) {
+  constructor(save: () => Promise<void>, options: AutosaveControllerOptions = {}) {
+    this.save = save;
     this.intervalMs = options.intervalMs ?? 60_000;
     this.onError = options.onError ?? (() => undefined);
     if (!Number.isFinite(this.intervalMs) || this.intervalMs <= 0) {
