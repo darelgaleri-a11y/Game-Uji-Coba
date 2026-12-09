@@ -18,12 +18,16 @@ export class SaveService<T> {
   private readonly schemaVersion: number;
   private readonly now: () => number;
   private readonly migrations: ReadonlyMap<number, SaveMigration>;
+  private readonly repository: SaveRepository<unknown>;
+  private readonly validate: SaveValidator<T>;
 
   constructor(
-    private readonly repository: SaveRepository<unknown>,
-    private readonly validate: SaveValidator<T>,
+    repository: SaveRepository<unknown>,
+    validate: SaveValidator<T>,
     options: SaveServiceOptions = {},
   ) {
+    this.repository = repository;
+    this.validate = validate;
     this.schemaVersion = options.schemaVersion ?? 1;
     this.now = options.now ?? (() => Date.now());
     if (!Number.isSafeInteger(this.schemaVersion) || this.schemaVersion < 1) {
@@ -85,10 +89,10 @@ export class SaveService<T> {
     try { parsed = JSON.parse(serialized) as unknown; }
     catch { throw new SaveFormatError("File backup bukan JSON yang valid."); }
 
-    if (!isRecord(parsed) || parsed.format !== FORMAT ||
-        typeof parsed.schemaVersion !== "number" ||
-        !Number.isSafeInteger(parsed.schemaVersion) ||
-        typeof parsed.savedAt !== "number" || !Number.isFinite(parsed.savedAt) ||
+    if (!isRecord(parsed) || parsed["format"] !== FORMAT ||
+        typeof parsed["schemaVersion"] !== "number" ||
+        !Number.isSafeInteger(parsed["schemaVersion"]) ||
+        typeof parsed["savedAt"] !== "number" || !Number.isFinite(parsed["savedAt"]) ||
         !("payload" in parsed)) {
       throw new SaveFormatError("Struktur file backup tidak dikenali.");
     }
