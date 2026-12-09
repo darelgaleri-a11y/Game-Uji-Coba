@@ -33,7 +33,13 @@ class M6World implements PlayerCollisionPort, BuildingPlacementPort {
     { id: "berry-a", label: "Semak beri", resourceItemId: "berry", quantityPerGather: 2, remainingQuantity: 6, position: { x: 7.5, y: 12.5 } },
   ]);
   private readonly buildings: PlacedBuilding[] = [];
-  constructor(private readonly scene: Phaser.Scene, private readonly project: (position: PlayerPosition) => PlayerPosition) {}
+  private readonly scene: Phaser.Scene;
+  private readonly project: (position: PlayerPosition) => PlayerPosition;
+
+  constructor(scene: Phaser.Scene, project: (position: PlayerPosition) => PlayerPosition) {
+    this.scene = scene;
+    this.project = project;
+  }
 
   canOccupy(position: PlayerPosition, radius: number): boolean {
     return position.x - radius >= 0 && position.y - radius >= 0 &&
@@ -56,7 +62,11 @@ class M6World implements PlayerCollisionPort, BuildingPlacementPort {
 }
 
 class M6Projection implements PlayerProjectionPort, PlayerCoordinatePort {
-  constructor(private readonly scene: Phaser.Scene) {}
+  private readonly scene: Phaser.Scene;
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+  }
   toWorldDirection(direction: PlayerVector): PlayerVector {
     return { x: direction.x / 64 + direction.y / 32, y: -direction.x / 64 + direction.y / 32 };
   }
