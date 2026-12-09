@@ -14,7 +14,11 @@ export class BuildingService {
   private readonly buildings = new Map<string, PlacedBuilding>();
   private nextBuildingNumber = 1;
 
-  constructor(private readonly placement: BuildingPlacementPort) {}
+  private readonly placement: BuildingPlacementPort;
+
+constructor(placement: BuildingPlacementPort) {
+  this.placement = placement;
+}
 
   registerBlueprint(blueprint: BuildingBlueprint): void {
     if (!blueprint.id.trim() || !blueprint.name.trim()) throw new Error("Blueprint id dan name wajib diisi.");
