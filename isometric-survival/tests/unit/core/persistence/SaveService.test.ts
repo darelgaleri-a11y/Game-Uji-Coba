@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SaveEnvelope, SaveRepository } from "../../../../src/core/persistence/SaveContracts";
+import { SaveFormatError, type SaveEnvelope, type SaveRepository } from "../../../../src/core/persistence/SaveContracts";
 import { SaveService } from "../../../../src/core/persistence/SaveService";
 
 interface Payload { readonly coins: number; readonly label: string; }
