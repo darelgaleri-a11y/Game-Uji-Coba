@@ -4,7 +4,13 @@ export type CraftingResult =
   | { readonly status: "crafted"; readonly recipeId: string }
   | { readonly status: "missing-recipe" | "missing-ingredients" | "inventory-full" };
 export class CraftingService {
-  constructor(private readonly inventory: Inventory, private readonly recipes: RecipeCatalog) {}
+  private readonly inventory: Inventory;
+  private readonly recipes: RecipeCatalog;
+
+  constructor(inventory: Inventory, recipes: RecipeCatalog) {
+    this.inventory = inventory;
+    this.recipes = recipes;
+  }
   craft(id: string): CraftingResult {
     const recipe = this.recipes.get(id);
     if (!recipe) return { status: "missing-recipe" };

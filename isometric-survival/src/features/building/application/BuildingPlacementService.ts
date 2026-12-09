@@ -14,7 +14,14 @@ export type BuildingResult =
   | { readonly status: "placed"; readonly building: PlacedBuilding }
   | { readonly status: "blocked" | "missing-materials" | "placement-failed" };
 export class BuildingPlacementService {
-  constructor(private readonly inventory: Inventory, private readonly world: BuildingPlacementPort) {}
+  private readonly inventory: Inventory;
+  private readonly world: BuildingPlacementPort;
+
+  constructor(inventory: Inventory, world: BuildingPlacementPort) {
+    this.inventory = inventory;
+    this.world = world;
+  }
+
   place(definition: BuildingDefinition, position: PlayerPosition, id: string): BuildingResult {
     if (!this.world.canPlace(definition, position)) return { status: "blocked" };
     const building: PlacedBuilding = { id, definitionId: definition.id, position: { ...position } };
