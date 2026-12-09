@@ -4,12 +4,19 @@ interface StoredSave { readonly slotId: string; readonly envelope: SaveEnvelope<
 /** IndexedDB adapter; domain/application code depends only on SaveRepository. */
 export class IndexedDbSaveRepository implements SaveRepository<unknown> {
   private databasePromise: Promise<IDBDatabase> | undefined;
+  private readonly databaseName: string;
+  private readonly storeName: string;
+  private readonly factory: IDBFactory;
+
   constructor(
-    private readonly databaseName = "isometric-survival",
-    private readonly storeName = "save-slots",
-    private readonly factory: IDBFactory = indexedDB,
+    databaseName = "isometric-survival",
+    storeName = "save-slots",
+    factory: IDBFactory = indexedDB,
   ) {
     if (!databaseName.trim() || !storeName.trim()) throw new Error("Nama database/store wajib diisi.");
+    this.databaseName = databaseName;
+    this.storeName = storeName;
+    this.factory = factory;
   }
 
   async save(slotId: string, envelope: SaveEnvelope<unknown>): Promise<void> {

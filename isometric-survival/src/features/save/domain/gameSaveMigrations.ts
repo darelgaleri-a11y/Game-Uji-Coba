@@ -10,11 +10,11 @@ export const GAME_SAVE_MIGRATIONS: readonly SaveMigration[] = [{
     const previous = payload as Record<string, unknown>;
     return {
       ...previous,
-      pluginState: previous.pluginState ?? {},
-      gameConfig: previous.gameConfig ?? {},
-      buildings: previous.buildings ?? [],
-      resourceNodes: previous.resourceNodes ?? [],
-      world: previous.world ?? { seed: "legacy-world", chunkModifications: [] },
+      pluginState: previous["pluginState"] ?? {},
+      gameConfig: previous["gameConfig"] ?? {},
+      buildings: previous["buildings"] ?? [],
+      resourceNodes: previous["resourceNodes"] ?? [],
+      world: previous["world"] ?? { seed: "legacy-world", chunkModifications: [] },
     };
   },
 }];
