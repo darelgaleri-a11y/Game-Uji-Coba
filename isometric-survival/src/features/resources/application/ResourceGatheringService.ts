@@ -4,7 +4,13 @@ export type GatheringResult =
   | { readonly status: "gathered"; readonly itemId: string; readonly quantity: number }
   | { readonly status: "depleted" | "inventory-full" | "missing-node" };
 export class ResourceGatheringService {
-  constructor(private readonly nodes: ResourceNodeRegistry, private readonly inventory: Inventory) {}
+  private readonly nodes: ResourceNodeRegistry;
+  private readonly inventory: Inventory;
+
+  constructor(nodes: ResourceNodeRegistry, inventory: Inventory) {
+    this.nodes = nodes;
+    this.inventory = inventory;
+  }
   gather(id: string): GatheringResult {
     const node = this.nodes.get(id);
     if (!node) return { status: "missing-node" };
