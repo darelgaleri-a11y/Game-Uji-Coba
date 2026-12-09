@@ -8,12 +8,19 @@ import { ResourceNodeRegistry } from "../domain/ResourceNodeRegistry";
 /** Bridges resource gathering to the PlayerController interaction contract. */
 export class ResourcePlayerWorldAdapter implements PlayerWorldPort {
   private lastGatheringResult: GatheringResult | undefined;
+  private readonly collision: PlayerCollisionPort;
+  private readonly nodes: ResourceNodeRegistry;
+  private readonly gathering: ResourceGatheringService;
 
   constructor(
-    private readonly collision: PlayerCollisionPort,
-    private readonly nodes: ResourceNodeRegistry,
-    private readonly gathering: ResourceGatheringService,
-  ) {}
+    collision: PlayerCollisionPort,
+    nodes: ResourceNodeRegistry,
+    gathering: ResourceGatheringService,
+  ) {
+    this.collision = collision;
+    this.nodes = nodes;
+    this.gathering = gathering;
+  }
 
   canOccupy(position: PlayerPosition, radius: number): boolean {
     return this.collision.canOccupy(position, radius);
