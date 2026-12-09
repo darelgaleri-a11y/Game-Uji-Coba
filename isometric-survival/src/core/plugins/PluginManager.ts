@@ -1,13 +1,21 @@
 
-import {
+import type {
   GamePlugin,
   PluginState,
 } from "./PluginContracts";
+
 import {
   PluginPermissionError,
+} from "./PluginPermissionPolicy";
+
+import type {
   PluginPermissionPolicy,
 } from "./PluginPermissionPolicy";
-import { isValidSemanticVersion } from "../../shared/utilities/SemanticVersion";
+
+import {
+  isValidSemanticVersion,
+} from "../../shared/utilities/SemanticVersion";
+
 
 interface PluginRecord<API> {
   readonly plugin: GamePlugin<API>;
