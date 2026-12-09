@@ -40,6 +40,8 @@ function clonePack(pack: ContentPack): StoredContentPack {
 }
 /** Content-only updater. It never imports, evaluates, or executes pack code. */
 export class ContentPackManager {
+  private readonly repository: ContentPackRepository;
+  private readonly verifier: ContentPackIntegrityVerifier;
   private readonly options: {
     readonly supportedSchemaVersion: number;
     readonly maxFileBytes: number;
@@ -49,10 +51,12 @@ export class ContentPackManager {
     readonly verifyData?: (path: string, value: unknown, schemaVersion: number) => void;
   };
   constructor(
-    private readonly repository: ContentPackRepository,
-    private readonly verifier: ContentPackIntegrityVerifier,
+    repository: ContentPackRepository,
+    verifier: ContentPackIntegrityVerifier,
     options: ContentPackManagerOptions,
   ) {
+    this.repository = repository;
+    this.verifier = verifier;
     if (!Number.isSafeInteger(options.supportedSchemaVersion) || options.supportedSchemaVersion < 1) {
       throw new RangeError("supportedSchemaVersion harus bilangan bulat positif.");
     }

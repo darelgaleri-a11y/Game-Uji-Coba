@@ -9,12 +9,19 @@ interface ActiveRecord {
 }
 export class IndexedDbContentPackRepository implements ContentPackRepository {
   private databasePromise: Promise<IDBDatabase> | undefined;
+  private readonly databaseName: string;
+  private readonly storeName: string;
+  private readonly factory: IDBFactory;
+
   constructor(
-    private readonly databaseName = "isometric-survival-content-packs",
-    private readonly storeName = "content-packs",
-    private readonly factory: IDBFactory = indexedDB,
+    databaseName = "isometric-survival-content-packs",
+    storeName = "content-packs",
+    factory: IDBFactory = indexedDB,
   ) {
     if (!databaseName.trim() || !storeName.trim()) throw new Error("Nama database/store content pack wajib diisi.");
+    this.databaseName = databaseName;
+    this.storeName = storeName;
+    this.factory = factory;
   }
   async getActive(packId: string): Promise<StoredContentPack | undefined> {
     const db = await this.openDatabase();

@@ -41,7 +41,11 @@ export class InMemoryPluginPermissionPolicy implements PluginPermissionPolicy {
 }
 /** Invoke at the point a privileged API operation is performed. */
 export class PluginCapabilityGuard {
-  constructor(private readonly policy: PluginPermissionPolicy) {}
+  private readonly policy: PluginPermissionPolicy;
+
+  constructor(policy: PluginPermissionPolicy) {
+    this.policy = policy;
+  }
   assertAllowed(pluginId: string, capability: string): void {
     if (!this.policy.hasPermission(pluginId, capability)) {
       throw new PluginPermissionError(pluginId, capability);
