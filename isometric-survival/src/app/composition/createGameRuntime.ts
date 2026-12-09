@@ -12,12 +12,15 @@ import {
   type GameRuntimeState,
   type RuntimeAssets,
 } from "../../core/runtime/GameRuntime";
-
+import type {
+  PluginPermissionPolicy,
+} from "../../core/plugins/PluginPermissionPolicy";
 export interface CreateGameRuntimeOptions {
   readonly log?: (message: string) => void;
   readonly now?: () => number;
   readonly targetFps?: number;
   readonly sampleSize?: number;
+  readonly permissions?: PluginPermissionPolicy;
 }
 
 function defaultLog(message: string): void {
@@ -36,7 +39,11 @@ export function createGameRuntime(
     log: options.log ?? defaultLog,
   };
 
-  const plugins = new PluginManager<CorePluginAPI>(pluginApi, "1.0.0");
+  const plugins = new PluginManager<CorePluginAPI>(
+  pluginApi,
+  "1.0.0",
+  options.permissions,
+);
   const assets = new AssetManager<RuntimeAssets>();
   const performance = new PerformanceManager({
     targetFps: options.targetFps ?? 30,
