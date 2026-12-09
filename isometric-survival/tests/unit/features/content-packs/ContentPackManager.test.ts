@@ -60,13 +60,13 @@ describe("ContentPackManager", () => {
         files: [{ path: "scripts/plugin.js", kind: "asset", contentType: "image/png", sha256: "a".repeat(64) }] },
       files: [{ path: "scripts/plugin.js", kind: "asset", contentType: "image/png", content: new Uint8Array([1]) }],
     };
-    await expect(manager.stage(bad)).rejects.toThrow(/path tidak aman/i);
+    await expect(manager.stage(bad)).rejects.toThrow(/path file tidak aman/i);
     const traversal: ContentPack = {
       manifest: { id: "bad.pack", version: "1.0.0", schemaVersion: 1,
         files: [{ path: "../outside.json", kind: "data", contentType: "application/json", sha256: "a".repeat(64) }] },
       files: [{ path: "../outside.json", kind: "data", contentType: "application/json", content: "{}" }],
     };
-    await expect(manager.stage(traversal)).rejects.toThrow(/path tidak aman/i);
+    await expect(manager.stage(traversal)).rejects.toThrow(/path file tidak aman/i);
   });
   it("preserves the previous active version when activation fails", async () => {
     const repository = new MemoryRepository();
